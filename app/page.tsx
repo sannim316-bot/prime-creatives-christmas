@@ -145,7 +145,7 @@ export default function Home() {
             </p>
             <p className="body-copy">
               Whether you've worked with us, patronised our services, shared
-              our work, encouraged us, or simply followed our journey, we're
+              our work, encouraged us, or simply followed our journey, we&apos;re
               grateful to have you as part of our story.
             </p>
             <div className="signature">
@@ -173,7 +173,7 @@ export default function Home() {
             </div>
             <h2>Let a little<br /><em>warmth</em> find you.</h2>
             <p>
-              Leave your details and we'll send your personal Christmas message
+              Leave your details and we&apos;ll send your personal Christmas message
               straight to your inbox. No noise, no sales pitch — just a heartfelt
               note from our team.
             </p>
