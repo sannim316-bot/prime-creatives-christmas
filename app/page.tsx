@@ -144,9 +144,9 @@ export default function Home() {
               to reach out — not to sell you anything, but simply to say <strong>thank you.</strong>
             </p>
             <p className="body-copy">
-              Whether you've worked with us, patronised our services, shared
-              our work, encouraged us, or simply followed our journey, we&apos;re
-              grateful to have you as part of our story.
+             Whether you&apos;ve worked with us, patronised our services, shared
+our work, encouraged us, or simply followed our journey, we&apos;re
+grateful to have you as part of our story.
             </p>
             <div className="signature">
               <span className="signature-mark">P.</span>
