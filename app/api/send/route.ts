@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import path from "node:path";
 
 export const runtime = "nodejs";
 
@@ -74,27 +75,40 @@ export async function POST(request: Request) {
 
     const safeName = escapeHtml(name.trim());
 
+    // Load the actual Prime Creatives logo from public
+    const logoPath = path.join(
+      process.cwd(),
+      "public",
+      "prime-creatives-logo.webp"
+    );
+
     const html = `
       <div style="margin:0;background:#f5f3ef;padding:36px 14px;font-family:Arial,Helvetica,sans-serif;color:#262321">
         <div style="max-width:620px;margin:0 auto;background:#fff">
-          <div style="height:7px;background:#990000"></div>
 
-          <div style="padding:42px 48px 18px;text-align:center">
-            <div style="font-size:12px;letter-spacing:5px;font-weight:bold;color:#990000">
-              THE PRIME CREATIVES
-            </div>
+          <div style="height:7px;background:#e65b16"></div>
 
-            <div style="font-size:34px;line-height:1.2;margin:30px 0 8px;color:#990000;font-family:Georgia,serif">
+          <div style="padding:35px 30px 18px;text-align:center">
+
+            <img
+              src="cid:primecreativeslogo"
+              alt="Prime Creatives"
+              width="190"
+              style="display:block;width:190px;max-width:100%;height:auto;margin:0 auto 25px"
+            />
+
+            <div style="font-size:34px;line-height:1.2;margin:20px 0 8px;color:#262321;font-family:Georgia,serif">
               A little Christmas<br/>something, just for you.
             </div>
 
-            <div style="width:48px;height:2px;background:#ffcc00;margin:24px auto"></div>
+            <div style="width:48px;height:2px;background:#e65b16;margin:24px auto"></div>
           </div>
 
           <div style="padding:12px 48px 48px;font-size:15px;line-height:1.85;color:#555">
+
             <p style="color:#222">Dear ${safeName},</p>
 
-            <p style="font-size:20px;color:#990000;font-family:Georgia,serif">
+            <p style="font-size:20px;color:#e65b16;font-family:Georgia,serif">
               Merry Christmas!
             </p>
 
@@ -142,15 +156,17 @@ export async function POST(request: Request) {
 
             <p style="margin-top:30px">
               With love and appreciation,<br/>
-              <strong style="color:#990000">THE PRIME CREATIVES</strong>
+              <strong style="color:#e65b16">THE PRIME CREATIVES</strong>
             </p>
+
           </div>
 
-          <div style="background:#990000;color:#fff;text-align:center;padding:22px 18px;font-size:11px;letter-spacing:2px">
+          <div style="background:#171717;color:#fff;text-align:center;padding:22px 18px;font-size:11px;letter-spacing:2px">
             CREATE. CONNECT. CURATE POSSIBILITIES.
           </div>
 
-          <div style="height:5px;background:#ffcc00"></div>
+          <div style="height:5px;background:#e65b16"></div>
+
         </div>
       </div>
     `;
@@ -178,7 +194,7 @@ THE PRIME CREATIVES
 
 Create. Connect. Curate Possibilities.`;
 
-    // Send email through Gmail SMTP
+    // Send email with embedded logo
     const info = await transporter.sendMail({
       from: {
         name: "THE PRIME CREATIVES",
@@ -188,9 +204,16 @@ Create. Connect. Curate Possibilities.`;
       subject: "A Little Christmas Something, Just for You. | PRIME CREATIVES",
       html,
       text,
+      attachments: [
+        {
+          filename: "prime-creatives-logo.webp",
+          path: logoPath,
+          cid: "primecreativeslogo",
+          contentType: "image/webp",
+        },
+      ],
     });
 
-    // Confirm actual SMTP response in terminal
     console.log("GMAIL DELIVERY SUCCESS:", info.messageId);
     console.log("GMAIL RESPONSE:", info.response);
 
