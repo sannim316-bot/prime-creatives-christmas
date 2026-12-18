@@ -73,7 +73,7 @@ export default function Home() {
           href="#home"
           aria-label="Prime Creatives home"
         >
-          <Logo width={160} height={65} />
+          <Logo width={110} height={45} />
         </a>
 
         <div className="nav-right">
@@ -286,7 +286,7 @@ export default function Home() {
           href="#home"
           aria-label="Prime Creatives home"
         >
-          <Logo width={130} height={65} />
+          <Logo width={100} height={42} />
         </a>
 
         <p>Create. Connect. Curate Possibilities.</p>

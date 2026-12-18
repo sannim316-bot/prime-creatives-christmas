@@ -52,17 +52,63 @@ export async function POST(request: Request) {
       );
     }
 
-    const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
+    const {
+      GMAIL_USER,
+      GMAIL_APP_PASSWORD,
+      GOOGLE_SHEETS_WEB_APP_URL,
+      GOOGLE_SHEETS_SECRET_TOKEN,
+    } = process.env;
 
-    if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
-      console.error("Gmail environment variables are missing");
+    if (
+      !GMAIL_USER ||
+      !GMAIL_APP_PASSWORD ||
+      !GOOGLE_SHEETS_WEB_APP_URL ||
+      !GOOGLE_SHEETS_SECRET_TOKEN
+    ) {
+      console.error("Required environment variables are missing");
 
       return NextResponse.json(
-        { error: "Email delivery is not configured yet." },
+        { error: "The service is not fully configured yet." },
         { status: 503 }
       );
     }
 
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+
+    // Save subscriber details to Google Sheets
+    const sheetsResponse = await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: cleanName,
+        email: cleanEmail,
+        token: GOOGLE_SHEETS_SECRET_TOKEN,
+      }),
+      redirect: "follow",
+      cache: "no-store",
+    });
+
+    const sheetsText = await sheetsResponse.text();
+
+    let sheetsResult;
+
+    try {
+      sheetsResult = JSON.parse(sheetsText);
+    } catch {
+      throw new Error("Google Sheets returned an invalid response.");
+    }
+
+    if (!sheetsResponse.ok || sheetsResult.success !== true) {
+      console.error("Google Sheets save failed:", sheetsResult);
+      throw new Error("Could not save subscriber to Google Sheets.");
+    }
+
+    console.log("SUBSCRIBER SAVED TO GOOGLE SHEETS:", cleanEmail);
+
+    // Configure Gmail
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,
@@ -73,9 +119,9 @@ export async function POST(request: Request) {
       },
     });
 
-    const safeName = escapeHtml(name.trim());
+    const safeName = escapeHtml(cleanName);
 
-    // Load the actual Prime Creatives logo from public
+    // Load the Prime Creatives logo
     const logoPath = path.join(
       process.cwd(),
       "public",
@@ -85,11 +131,9 @@ export async function POST(request: Request) {
     const html = `
       <div style="margin:0;background:#f5f3ef;padding:36px 14px;font-family:Arial,Helvetica,sans-serif;color:#262321">
         <div style="max-width:620px;margin:0 auto;background:#fff">
-
           <div style="height:7px;background:#e65b16"></div>
 
           <div style="padding:35px 30px 18px;text-align:center">
-
             <img
               src="cid:primecreativeslogo"
               alt="Prime Creatives"
@@ -105,7 +149,6 @@ export async function POST(request: Request) {
           </div>
 
           <div style="padding:12px 48px 48px;font-size:15px;line-height:1.85;color:#555">
-
             <p style="color:#222">Dear ${safeName},</p>
 
             <p style="font-size:20px;color:#e65b16;font-family:Georgia,serif">
@@ -158,7 +201,6 @@ export async function POST(request: Request) {
               With love and appreciation,<br/>
               <strong style="color:#e65b16">THE PRIME CREATIVES</strong>
             </p>
-
           </div>
 
           <div style="background:#171717;color:#fff;text-align:center;padding:22px 18px;font-size:11px;letter-spacing:2px">
@@ -166,12 +208,11 @@ export async function POST(request: Request) {
           </div>
 
           <div style="height:5px;background:#e65b16"></div>
-
         </div>
       </div>
     `;
 
-    const text = `Dear ${name.trim()},
+    const text = `Dear ${cleanName},
 
 Merry Christmas!
 
@@ -194,13 +235,13 @@ THE PRIME CREATIVES
 
 Create. Connect. Curate Possibilities.`;
 
-    // Send email with embedded logo
+    // Send Christmas email with embedded logo
     const info = await transporter.sendMail({
       from: {
         name: "THE PRIME CREATIVES",
         address: GMAIL_USER,
       },
-      to: email.trim(),
+      to: cleanEmail,
       subject: "A Little Christmas Something, Just for You. | PRIME CREATIVES",
       html,
       text,
@@ -215,17 +256,15 @@ Create. Connect. Curate Possibilities.`;
     });
 
     console.log("GMAIL DELIVERY SUCCESS:", info.messageId);
-    console.log("GMAIL RESPONSE:", info.response);
 
     return NextResponse.json({ ok: true });
-
   } catch (error) {
-    console.error("EMAIL DELIVERY ERROR:", error);
+    console.error("SUBMISSION ERROR:", error);
 
     return NextResponse.json(
       {
         error:
-          "We could not deliver the email right now. Please try again shortly.",
+          "We could not complete your submission right now. Please try again shortly.",
       },
       { status: 502 }
     );

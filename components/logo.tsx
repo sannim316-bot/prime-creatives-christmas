@@ -8,8 +8,8 @@ type LogoProps = {
 };
 
 export default function Logo({
-  width = 160,
-  height = 60,
+  width = 110,
+  height = 42,
   className = "",
 }: LogoProps) {
   return (
